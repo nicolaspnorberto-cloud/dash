@@ -1,0 +1,10 @@
+.ts-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:16px;max-width:950px;margin:28px auto 30px;padding-top:12px}
+.ts-winner{text-align:center;min-width:0;--medal:#b67b43;--tint:#fff3e8;--height:84px}
+.ts-winner.gold{--medal:#bd880e;--tint:#fff8d9;--height:132px;grid-column:2;grid-row:1}
+.ts-winner.silver{--medal:#75869c;--tint:#eef3fa;--height:106px;grid-column:1;grid-row:1}
+.ts-winner.bronze{grid-column:3;grid-row:1}
+.ts-mascot{position:relative;width:130px;height:125px;margin:auto}.ts-mascot img{width:100%;height:100%;object-fit:contain}.gold .ts-mascot{width:160px;height:154px}
+.ts-medal{position:absolute;bottom:-4px;right:3px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--tint);box-shadow:0 3px 10px #17365720;font-size:30px}
+.ts-person{padding:16px 8px 12px;min-height:108px;display:flex;flex-direction:column;justify-content:center;gap:5px}.ts-person strong{color:#153454;font-size:14px;overflow-wrap:anywhere}.ts-person small{color:#657a94;font-size:11px}.ts-person span{color:#657a94;font-size:12px;overflow-wrap:anywhere}
+.ts-step{height:var(--height);background:linear-gradient(145deg,var(--tint),#fff);border:1px solid color-mix(in srgb,var(--medal) 35%,white);border-top:5px solid var(--medal);border-radius:16px 16px 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:0 7px 20px #17365708}.ts-step b{color:var(--medal);font-size:25px}.ts-step strong{font-size:22px;color:#153454}.ts-step small{font-size:11px;color:#657a94}
+@media(max-width:600px){.ts-podium{gap:7px;margin:18px 0 24px}.ts-mascot{width:80px;height:82px}.gold .ts-mascot{width:100px;height:108px}.ts-medal{width:32px;height:32px;font-size:24px;right:0}.ts-person{min-height:145px;padding:14px 4px 8px}.ts-person strong{font-size:11px}.ts-person small,.ts-person span{font-size:10px}.ts-step strong{font-size:17px}.ts-step b{font-size:20px}.ts-winner{--height:80px}.ts-winner.gold{--height:120px}.ts-winner.silver{--height:100px}}
