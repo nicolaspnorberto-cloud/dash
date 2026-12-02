@@ -521,7 +521,7 @@ function admissionForEmployee(row){
   return state.admissions.get(opsid)||null;
 }
 function employeeAdmission(row){return globalThis.MisscanNewHirePolicy?.classify(admissionForEmployee(row),state.cohortToday||globalThis.MisscanNewHirePolicy.today())||{group:'REVIEW',reason:'Data de admissão não confirmada'};}
-function employeeCohortMatches(row){const isNew=employeeAdmission(row).group==='NEW';return state.employeeCohort==='NEW'?isNew:!isNew;}
+function employeeCohortMatches(row){return true;} // Admissão identifica; não exclui da fila compartilhada.
 function productivityCohortMatches(row){return state.employeeCohort!=='NEW'||employeeCohortMatches(row);}
 window.MisscanEmployeeCohortMatch=employeeCohortMatches;
 async function loadAdmissions(signal){try{const timeout=AbortSignal.timeout(12000),requestSignal=signal?AbortSignal.any([signal,timeout]):timeout;const response=await fetch('/api/admissions',{cache:'no-store',signal:requestSignal});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Consulta indisponível.');return data;}catch(error){return {ok:false,error:error.message};}}
@@ -530,10 +530,10 @@ function acceptAdmissions(data){
  else state.admissionsError=data?.error||'Admissões indisponíveis; nenhuma data presumida.';
  state.cohortToday=globalThis.MisscanNewHirePolicy?.today()||'';
 }
-function admissionBadge(row){const info=employeeAdmission(row);if(info.group==='REVIEW')return `<div class="cell-sub admission-review">Admissão a validar</div>`;if(info.group==='NEW')return `<div class="cell-sub">Admissão: ${escapeHtml(info.admissionDate.split('-').reverse().join('/'))} · Principal a partir de ${escapeHtml(info.transferDate.split('-').reverse().join('/'))}</div>`;return '';}
+function admissionBadge(row){const info=employeeAdmission(row);if(info.group==='REVIEW')return `<div class="cell-sub admission-review">Admissão a validar</div>`;if(info.group==='NEW')return `<span class="novato-badge">NOVATO</span><div class="cell-sub">Admissão: ${escapeHtml(info.admissionDate.split('-').reverse().join('/'))} · Primeiro mês até ${escapeHtml(info.transferDate.split('-').reverse().join('/'))}</div>`;return '';}
 function renderCohortInfo(){
  const records=state.hcRecords.map(row=>({row,info:employeeAdmission(row)})),newCount=records.filter(r=>r.info.group==='NEW').length,review=records.filter(r=>r.info.group==='REVIEW');
- if($('mainCohortNote'))$('mainCohortNote').textContent=`Produtividade geral inclui todos os colaboradores, inclusive novatos. Tratativas e evolução mantêm o acompanhamento separado até completar um mês da admissão. Share mantém o total oficial MG4 como denominador. ${newCount} novo(s) na HC; ${review.length} cadastro(s) com admissão a validar.${state.admissionsError?' '+state.admissionsError:''}`;
+ if($('mainCohortNote'))$('mainCohortNote').textContent=`Acompanhamento unificado, incluindo novos colaboradores. A tarja NOVATO identifica o primeiro mês a partir da admissão confirmada na ABS. Share mantém o total oficial MG4 como denominador. ${newCount} novo(s) na HC; ${review.length} cadastro(s) com admissão a validar.${state.admissionsError?' '+state.admissionsError:''}`;
  if($('newHireSource'))$('newHireSource').textContent=state.admissionsError||`Admissão: ${state.admissionsMeta?.source?.sheet||'ABS'} · Sincronizada ${state.admissionsMeta?.generatedAt?new Date(state.admissionsMeta.generatedAt).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'sem data confirmada'} · Regra: um mês calendário. Turno/líder: HC Matinal.`;
  if($('newHireCounts'))$('newHireCounts').textContent=`${newCount} novo(s) com admissão confirmada na HC · ${review.length} cadastro(s) para validar · Todos os cálculos de share usam o total MG4, incluindo os dois acompanhamentos.`;
  if($('newHireReview')){const q=String($('newHireReviewSearch')?.value||'').toLowerCase(),filtered=review.filter(({row})=>`${row.colaborador} ${row.opsid}`.toLowerCase().includes(q));$('newHireReview').innerHTML=filtered.slice(0,50).map(({row,info})=>`<p><strong>${escapeHtml(row.colaborador)}</strong> · ${escapeHtml(row.opsid||'Sem OPSID')} · ${escapeHtml(info.reason)}</p>`).join('')||'<p>Nenhum cadastro a validar neste filtro.</p>';if(filtered.length>50)$('newHireReview').innerHTML+=`<p>Exibindo 50 de ${filtered.length}. Use a busca para localizar o cadastro.</p>`;}
@@ -2254,7 +2254,7 @@ function exportEvolution(){
 
 function tabs(){
   document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
-    state.employeeCohort=b.dataset.tab==='novos'?'NEW':'MAIN';
+    state.employeeCohort='MAIN';
     $('newHireBanner').hidden=state.employeeCohort!=='NEW';
     $('mainCohortNote').hidden=state.employeeCohort==='NEW'||!['produtividade','tratativas','evolucao'].includes(b.dataset.tab);
     document.body.classList.toggle('new-hires-active',state.employeeCohort==='NEW');
