@@ -64,12 +64,12 @@ function executarSincronizacaoABS_() {
   var props = PropertiesService.getScriptProperties();
   var token = String(props.getProperty('WEBHOOK_TOKEN') || '').trim();
   if (!token) throw new Error('WEBHOOK_TOKEN não configurado no projeto existente.');
-  var source = {spreadsheetId:'1ltU2eLkym-ERSNyzvFsK0EyvKZT5kKUiHcY6PNiOxR8',sheetId:942845654,sheet:'COPPIT - ABS'};
+  var source = {spreadsheetId:'1VOKcOI8wgaEBHt_vpBgN50m0vJT8IEICeCcjD0xTaDw',sheetId:1310066375,sheet:'ABS'};
   // A presença do fiscal não depende da validação/publicação do cadastro de reciclagens.
-  var presenceResult = sincronizarPresencaFiscalABS_(SpreadsheetApp.openById('1VOKcOI8wgaEBHt_vpBgN50m0vJT8IEICeCcjD0xTaDw'), token);
   var ss = SpreadsheetApp.openById(source.spreadsheetId);
+  var presenceResult = sincronizarPresencaFiscalABS_(ss, token);
   var sheet = ss.getSheetByName(source.sheet);
-  if (!sheet || sheet.getSheetId() !== source.sheetId) throw new Error('Aba COPPIT - ABS não encontrada.');
+  if (!sheet || sheet.getSheetId() !== source.sheetId) throw new Error('Aba ABS atual não encontrada.');
   var header = sheet.getRange(4,1,1,15).getDisplayValues()[0];
   [[2,'Colaborador'],[6,'Turno'],[10,'Setor'],[13,'lider'],[14,'Ops ID']].forEach(function(h){
     if(String(header[h[0]]).trim().toLowerCase() !== h[1].toLowerCase()) throw new Error('Colunas do ABS alteradas. Revise o cabeçalho antes de sincronizar.');
@@ -87,7 +87,7 @@ function executarSincronizacaoABS_() {
     rows.push({name:name,opsid:opsid,shift:String(columns[1][i][0]||'').trim(),sector:String(columns[2][i][0]||'').trim(),leader:String(columns[3][i][0]||'').trim()});
   }
   if(!rows.length)throw new Error('Nenhum colaborador válido. Lista anterior preservada.');
-  var response = UrlFetchApp.fetch('https://dash.nicolas-pnorberto.workers.dev/api/training-sync',{
+  var response = UrlFetchApp.fetch('https://dash.cop-mg4.workers.dev/api/training-sync',{
     method:'post',contentType:'application/json',headers:{'X-Sync-Token':token},
     payload:JSON.stringify({rows:rows,source:source,generatedAt:new Date().toISOString()}),muteHttpExceptions:true
   });

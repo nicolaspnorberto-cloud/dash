@@ -16,7 +16,7 @@ async function pullRoster(){
 }
 export async function GET(request){
   try {pin(request);const db=await schema();let roster=await readJson(ROSTER,null),sourceError='';
-    if(!roster)sourceError='Aguardando a primeira sincronização privada da COPPIT - ABS pelo Apps Script.';
+    if(!roster)sourceError='Aguardando a primeira sincronização privada da aba ABS pelo Apps Script.';
     await trainingFileSchema(db);
     const [result,attachments,notifications]=await Promise.all([db.prepare('SELECT payload FROM misscan_training_events ORDER BY created_at DESC').all(),trainingAttachments(db),trainingNotificationStatuses(db)]);
     const byEvent=new Map();for(const file of attachments){if(!byEvent.has(file.eventId))byEvent.set(file.eventId,[]);byEvent.get(file.eventId).push(file);}

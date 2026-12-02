@@ -130,6 +130,6 @@ test('presença válida é publicada antes da validação do cadastro COPPIT', (
     presenceCalled = true;
     return { ok: true };
   };
-  assert.throws(() => f.realSync(), /COPPIT - ABS não encontrada/);
+  assert.throws(() => f.realSync(), /Aba ABS atual não encontrada/);
   assert.equal(presenceCalled, true);
 });
