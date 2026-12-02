@@ -17,6 +17,7 @@
   <div class="training-box"><div class="training-section-heading"><span class="training-step">02</span><div><h2>Selecione os participantes</h2><p id="trSource">Lista de colaboradores da COPPIT - ABS.</p></div></div>
   <div class="training-grid training-filters"><label>Nome ou OPSID<input id="trSearch" type="search" placeholder="Buscar colaborador"></label><label>Turno<select id="trShift"><option value="">Todos</option></select></label><label>Setor<select id="trSector"><option value="">Todos</option></select></label><label>Líder<select id="trLeader"><option value="">Todos</option></select></label></div>
   <div class="training-actions"><button id="trSelect" type="button">Marcar todos do filtro</button><button id="trUnselect" type="button">Desmarcar filtro</button><button id="trOnlySelected" type="button" aria-pressed="false">Ver selecionados</button><button id="trClear" type="button" class="training-text-button">Limpar seleção</button><strong id="trCount" class="training-count" aria-live="polite"></strong></div>
+  <div id="trMisscanPanel" class="training-bulk" hidden><p>Escolha o turno para pré-selecionar quem ultrapassou o target no período do painel e está presente no ABS.</p><button id="trMisscanRefresh" type="button">Consultar presentes acima do target</button><p id="trMisscanStatus" role="status"></p></div>
   <div id="trRoster" class="training-roster"></div><div class="training-pagination"><button id="trPrev" type="button">Anterior</button><span id="trPage"></span><button id="trNext" type="button">Próxima</button></div>
   <details class="training-bulk"><summary>Adicionar participantes em massa</summary><p>Cole nomes completos ou OPSIDs. Nomes ambíguos precisam ser conferidos.</p><label>Um colaborador por linha<textarea id="trBulk" rows="4" placeholder="OPS123456\nNome completo"></textarea></label><button id="trBulkAdd" type="button">Adicionar à seleção</button><p id="trBulkStatus" role="status"></p></details>
   <details class="training-bulk"><summary>Fonte de colaboradores e atualização</summary><p>A lista é sincronizada automaticamente pelo ABS. A importação manual substitui o cadastro de participantes.</p><div class="training-actions"><button id="trSync" type="button">Recarregar lista sincronizada</button><label>Importar lista ABS validada (JSON)<input id="trImport" type="file" accept="application/json,.json"></label></div></details></div>
@@ -61,7 +62,35 @@
     if(response.status===401){lock('Senha inválida ou alterada. Informe novamente.');throw new Error('Senha inválida. Tente novamente.');}
     if(!response.ok||!data.ok)throw new Error(data.error||'Falha ao consultar reciclagens.');return data;
   }
+  let prefillRequest=null,autoSelected=new Set();
+  function misscanMode(){return $('trType').value==='Reciclagem'&&$('trReason').value==='Tratativa de MIS SCAN';}
+  async function prefillMisscan(){
+    prefillRequest?.abort();prefillRequest=null;
+    if(!unlocked||busy)return;
+    $('trMisscanPanel').hidden=!misscanMode();
+    if(autoSelected.size){autoSelected.forEach(id=>selected.delete(id));autoSelected.clear();$('trPresence').checked=false;render();}
+    if(!misscanMode())return;
+    const turno=normalizeTurno($('trShift').value);
+    const message=$('trMisscanStatus');
+    if(!/^T[123]$/.test(turno)){message.textContent='Selecione o turno para consultar.';return;}
+    const request=new AbortController();prefillRequest=request;
+    message.textContent='Consultando presença no ABS…';
+    try{
+      const result=await trainingMisscanParticipants({turno,pin:unlockPin,signal:AbortSignal.any([request.signal,AbortSignal.timeout(30000)])});
+      if(prefillRequest!==request||!unlocked||busy)return;
+      const present=new Set(result.ids);
+      const matches=roster.filter(p=>present.has(MisscanPresenceUI.opsid(p.opsid)));
+      for(const p of matches)if(!selected.has(p.opsid)){selected.add(p.opsid);autoSelected.add(p.opsid);}
+      if(autoSelected.size)$('trPresence').checked=false;
+      message.textContent=matches.length?`${matches.length} acima do target e presentes no ABS. Confira a seleção antes de registrar.`:`Nenhum dos ${result.total} acima do target foi confirmado como presente no ABS e localizado no cadastro de participantes.`;
+      render();
+    }catch(error){
+      if(prefillRequest===request)message.textContent=error.name==='TimeoutError'?'A consulta ao ABS demorou. Tente novamente.':error.message;
+    }finally{if(prefillRequest===request)prefillRequest=null;}
+  }
+
   function lock(message=''){
+    prefillRequest?.abort();prefillRequest=null;autoSelected.clear();$('trMisscanPanel').hidden=true;$('trMisscanStatus').textContent='';
     authEpoch++;unlocked=false;unlockPin='';roster=[];events=[];selected.clear();files=[];signatures={participants:{}};clearSignature();
     for(const id of ['trRoster','trSelected','trHistory','trReview','trFileList','trFileStatus','trBulkStatus','trSaveStatus','trHistoryStatus'])$(id).innerHTML='';
     for(const id of ['trAccessPin','trPin','trHistoryPin','trFiles','trHistoryFile','trBulk','trNotes'])$(id).value='';
@@ -75,7 +104,7 @@
     const epoch=authEpoch;$('trUnlockButton').disabled=true;$('trAccessStatus').textContent='Validando acesso…';
     try{const data=await api(undefined,{pin,epoch});if(epoch!==authEpoch)return;
       unlockPin=pin;unlocked=true;$('trAccessPin').value='';setRoster(data.roster);events=data.events||[];history();
-      $('trAccessGate').hidden=true;$('trProtectedContent').hidden=false;$('trAccessStatus').textContent='';status(data.sourceError||'Acesso liberado. Registros atualizados.');
+      $('trAccessGate').hidden=true;$('trProtectedContent').hidden=false;$('trAccessStatus').textContent='';status(data.sourceError||'Acesso liberado. Registros atualizados.');prefillMisscan();
     }catch(error){$('trAccessPin').value='';$('trAccessStatus').textContent=error.name==='TimeoutError'?'A validação demorou. Tente novamente.':error.message;}
     finally{$('trUnlockButton').disabled=false;}
   };
@@ -106,6 +135,8 @@
   $('trNewTab').onclick=()=>panel('new');$('trHistoryTab').onclick=()=>panel('history');
   ['trSearch','trShift','trSector','trLeader'].forEach(id=>$(id).addEventListener(id==='trSearch'?'input':'change',()=>{page=0;render();}));
   ['trTopic','trDate','trType','trArea'].forEach(id=>$(id).addEventListener('input',render));
+  ['trReason','trType','trShift'].forEach(id=>$(id).addEventListener('change',prefillMisscan));
+  $('trMisscanRefresh').onclick=prefillMisscan;
   $('trRoster').onchange=e=>{if(busy)return;const id=e.target.dataset.opsid;if(id){e.target.checked?selected.add(id):selected.delete(id);$('trPresence').checked=false;render();}};
   $('trSelected').onclick=e=>{if(busy)return;const button=e.target.closest('[data-remove-person]');if(button){selected.delete(button.dataset.removePerson);$('trPresence').checked=false;render();}};
   $('trSelect').onclick=()=>{if(busy)return;filtered().forEach(p=>selected.add(p.opsid));$('trPresence').checked=false;render();};$('trUnselect').onclick=()=>{if(busy)return;filtered().forEach(p=>selected.delete(p.opsid));$('trPresence').checked=false;render();};$('trClear').onclick=()=>{if(busy)return;selected.clear();$('trPresence').checked=false;render();};$('trOnlySelected').onclick=()=>{onlySelected=!onlySelected;page=0;$('trOnlySelected').setAttribute('aria-pressed',String(onlySelected));render();};$('trPrev').onclick=()=>{page--;render();};$('trNext').onclick=()=>{page++;render();};$('trPresence').onchange=render;
@@ -117,9 +148,9 @@
   function fileList(){ $('trFileList').innerHTML=files.map((f,i)=>`<div><span><strong>${esc(f.name)}</strong><small>${sizeLabel(f.size)}</small></span><button type="button" data-remove-file="${i}" aria-label="Remover ${esc(f.name)}" ${busy?'disabled':''}>Remover</button></div>`).join('');render();}
   $('trFiles').onchange=()=>{if(busy)return;try{const combined=[...files];for(const file of $('trFiles').files||[])if(!combined.some(f=>f.name===file.name&&f.size===file.size&&f.lastModified===file.lastModified))combined.push(file);checkFiles(combined);files=combined;$('trFileStatus').textContent='Os anexos serão salvos junto com a turma.';fileList();}catch(e){$('trFileStatus').textContent=e.message;}finally{$('trFiles').value='';}};
   $('trFileList').onclick=e=>{if(busy)return;const b=e.target.closest('[data-remove-file]');if(b){files.splice(Number(b.dataset.removeFile),1);fileList();}};
-  $('trSave').onclick=async()=>{if(busy||!selected.size||!$('trPresence').checked)return;if($('trType').value==='Orientação'&&!signatureReady()){$('trSaveStatus').textContent='Salve a assinatura de quem orientou e de todos os participantes.';return;}for(const id of ['trTopic','trDate','trInstructor','trArea','trDuration'])if(!$(id).reportValidity())return;
+  $('trSave').onclick=async()=>{if(busy||!selected.size||!$('trPresence').checked)return;prefillRequest?.abort();prefillRequest=null;if($('trType').value==='Orientação'&&!signatureReady()){$('trSaveStatus').textContent='Salve a assinatura de quem orientou e de todos os participantes.';return;}for(const id of ['trTopic','trDate','trInstructor','trArea','trDuration'])if(!$(id).reportValidity())return;
     const event={id:eventId,topic:$('trTopic').value,date:$('trDate').value,type:$('trType').value,instructor:$('trInstructor').value,area:$('trArea').value,reason:$('trReason').value,notes:$('trNotes').value,duration:$('trDuration').value,startTime:$('trStartTime').value,venue:$('trVenue').value,assessment:$('trAssessment').value,attendanceRole:$('trAttendanceRole').value,participants:[...selected],presenceConfirmed:true,...($('trType').value==='Orientação'?{signatures}:{} )};const submittedFiles=[...files];busy=true;render();$('trSaveStatus').textContent=submittedFiles.length?'Salvando turma e listas de presença…':'Salvando turma no banco compartilhado…';
-    try{let body={action:'create',event};if(submittedFiles.length){body=new FormData();body.append('event',JSON.stringify(event));submittedFiles.forEach(f=>body.append('files',f));}const data=await api(body);events=[data.event,...events.filter(e=>e.id!==data.event.id)];history();if(typeof CustomEvent==='function')document.dispatchEvent(new CustomEvent('misscan-training-saved'));selected.clear();files=[];signatures={participants:{}};clearSignature();$('trPresence').checked=false;eventId=crypto.randomUUID();fileList();$('trSaveStatus').textContent=`Turma registrada no banco compartilhado${submittedFiles.length?' com lista de presença anexada':''}. Consulte o histórico para baixar os arquivos. Reciclagens de MIS SCAN elegíveis também aparecem nas Tratativas. ${seatalkStatus(data.event)}${data.seatalkUnrouted?.length?' '+data.seatalkUnrouted.length+' participante(s) sem grupo confirmado na HC Matinal.':''}`;}catch(e){$('trSaveStatus').textContent=(e.name==='TimeoutError'?'O envio demorou mais que o esperado.':e.message)+' A seleção e os anexos foram mantidos para tentar novamente.';}finally{busy=false;render();}};
+    try{let body={action:'create',event};if(submittedFiles.length){body=new FormData();body.append('event',JSON.stringify(event));submittedFiles.forEach(f=>body.append('files',f));}const data=await api(body);events=[data.event,...events.filter(e=>e.id!==data.event.id)];history();if(typeof CustomEvent==='function')document.dispatchEvent(new CustomEvent('misscan-training-saved'));selected.clear();autoSelected.clear();$('trMisscanStatus').textContent='';files=[];signatures={participants:{}};clearSignature();$('trPresence').checked=false;eventId=crypto.randomUUID();fileList();$('trSaveStatus').textContent=`Turma registrada no banco compartilhado${submittedFiles.length?' com lista de presença anexada':''}. Consulte o histórico para baixar os arquivos. Reciclagens de MIS SCAN elegíveis também aparecem nas Tratativas. ${seatalkStatus(data.event)}${data.seatalkUnrouted?.length?' '+data.seatalkUnrouted.length+' participante(s) sem grupo confirmado na HC Matinal.':''}`;}catch(e){$('trSaveStatus').textContent=(e.name==='TimeoutError'?'O envio demorou mais que o esperado.':e.message)+' A seleção e os anexos foram mantidos para tentar novamente.';}finally{busy=false;render();}};
   ['trHistoryQuery','trHistoryFrom','trHistoryTo','trHistoryType','trHistoryShift','trHistoryEvidence'].forEach(id=>$(id).oninput=history);
   $('trResetHistory').onclick=()=>{['trHistoryQuery','trHistoryFrom','trHistoryTo','trHistoryType','trHistoryShift','trHistoryEvidence'].forEach(id=>$(id).value='');$('trHistoryStatus').textContent='';history();};
   $('trExport').onclick=()=>{const rows=historyRows().flatMap(e=>e.participants.map(p=>[e.id,e.date,e.topic,e.type,e.instructor,e.area,e.duration??'',p.name,p.opsid,p.shift,p.sector,p.leader,(e.attachments||[]).map(f=>f.name).join(' | ')]));const quote=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';const text=[['ID','Data','Tema','Tipo','Instrutor','Área','Duração (min)','Colaborador','OPSID','Turno','Setor','Líder','Listas de presença'],...rows].map(r=>r.map(quote).join(';')).join('\r\n');download(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}),'reciclagens_participantes.csv');};

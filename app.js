@@ -1134,6 +1134,28 @@ function treatmentStatus(row){
   return {group:'MONITORAMENTO',text:'Em monitoramento',className:'status-monitor'};
 }
 
+function treatmentShareRows(turno){
+  const totalRows=state.dailyRaw||state.raw||[];
+  const total=rowTotal(totalRows),turnTotal=turno?rowTotal(totalRows.filter(r=>r.turno===turno)):null;
+  return state.treatmentSource.map(x=>{
+    const share=MisscanOfficialShare.calculate({numerator:x.miss_scan,total,turnTotal,turn:turno});
+    return {...x,indicador:share.value,share_denominator:share.denominator,share_scope:share.scope};
+  });
+}
+
+async function trainingMisscanParticipants({turno,pin,signal}){
+  const threshold=Number($('treatmentThreshold')?.value)||0.88;
+  if(!state.treatmentSource.length&&!state.dailyRaw?.length&&!state.raw?.length)throw new Error('Carregue o período de MIS SCAN no painel antes de consultar.');
+  const candidates=treatmentShareRows(turno).filter(row=>row.turno===turno&&row.indicador>threshold);
+  const entries=[...new Map(candidates.filter(row=>MisscanPresenceUI.opsid(row.opsid)).map(row=>[MisscanPresenceUI.key(row),{opsid:row.opsid,turno:row.turno}])).values()];
+  if(!entries.length)return {ids:[],total:candidates.length};
+  const response=await fetch('/api/treatment-presence',{method:'POST',cache:'no-store',headers:{'content-type':'application/json','x-treatment-pin':pin},body:JSON.stringify({entries}),signal});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.ok)throw new Error(data.error||'Não foi possível consultar a presença no ABS.');
+  const records=Object.fromEntries((data.rows||[]).map(row=>[MisscanPresenceUI.key(row),row]));
+  return {ids:entries.filter(row=>MisscanPresenceUI.info(row,records).status==='PRESENT').map(row=>MisscanPresenceUI.opsid(row.opsid)),total:candidates.length};
+}
+
 function filteredTreatments(){
   if(!$('treatmentThreshold'))return [];
   const threshold=Number($('treatmentThreshold').value)||0.88;
@@ -1143,13 +1165,8 @@ function filteredTreatments(){
   const status=$('treatStatusFilter').value;
   const presenceFilter=$('treatPresenceFilter')?.value||'';
   const q=$('treatSearch').value.trim().toLowerCase();
-  const totalRows=state.dailyRaw||state.raw||[];
-  const total=rowTotal(totalRows),turnTotal=turno?rowTotal(totalRows.filter(r=>r.turno===turno)):null;
   if($('treatShareNote'))$('treatShareNote').textContent=`Share oficial: Miss Scans da pessoa ÷ total de Miss Scans do MG4 no período selecionado. Turno, liderança, setor, busca e status apenas organizam a lista. Corte: acima de ${fmtPct(threshold)}.`;
-  return state.treatmentSource.map(x=>{
-    const share=MisscanOfficialShare.calculate({numerator:x.miss_scan,total,turnTotal,turn:turno});
-    return {...x,indicador:share.value,share_denominator:share.denominator,share_scope:share.scope};
-  }).filter(x=>{
+  return treatmentShareRows(turno).filter(x=>{
     const st=treatmentStatus(x);
     return employeeCohortMatches(x) && x.indicador>threshold && (!turno||x.turno===turno) && (!setor||x.setor===setor) && (!status||st.group===status) && MisscanPresenceUI.matches(presenceFilter,treatmentPresenceInfo(x),st.group==='PENDENTE') && (!q||`${x.colaborador} ${x.turno} ${x.setor} ${x.lider}`.toLowerCase().includes(q));
   }).sort((a,b)=>b.indicador-a.indicador||b.miss_scan-a.miss_scan);
