@@ -1,13 +1,10 @@
-#reciclagens{--training-muted:#65758b;--training-border:#e2e8f0;--training-navy:#102d4a}
+#reciclagens{--training-muted:var(--muted);--training-border:var(--line);--training-navy:var(--navy)}
 #reciclagens [hidden]{display:none!important}
 #reciclagens .training-heading{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center;margin-bottom:24px}
 #reciclagens .training-eyebrow{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--orange)}
 #reciclagens h1{color:var(--training-navy);font-size:30px;margin:8px 0;letter-spacing:-.8px}
 #reciclagens .training-heading p{color:var(--training-muted);margin:0;font-size:14px;max-width:690px;line-height:1.6}
 #reciclagens .training-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:24px}
-#reciclagens .training-kpis>div{background:#fff;border:1px solid var(--training-border);border-radius:14px;padding:18px 20px;border-top:3px solid var(--orange)}
-#reciclagens .training-kpis span{display:block;font-size:12px;font-weight:700;color:var(--training-muted)}
-#reciclagens .training-kpis strong{display:block;margin-top:10px;font-size:28px;font-weight:800;color:var(--training-navy)}
 #reciclagens .training-navigation{display:flex;gap:6px;border-bottom:1px solid var(--training-border);margin-bottom:16px}
 #reciclagens .training-navigation button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:13px 18px;background:transparent;font-weight:750;color:var(--training-muted)}
 #reciclagens .training-navigation button[aria-selected=true]{color:var(--orange);border-bottom-color:var(--orange)}
@@ -15,25 +12,25 @@
 #reciclagens .training-error{background:#fff0ed;color:#a83220;border-color:#ffd1c7}
 #reciclagens .training-workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}
 #reciclagens .training-main{min-width:0}
-#reciclagens .training-box{background:#fff;padding:24px;border:1px solid var(--training-border);border-radius:16px;margin:0 0 20px;box-shadow:0 3px 14px #142d4a04}
-#reciclagens .training-section-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:22px}
+#reciclagens .training-box{min-width:0;margin:0 0 16px}
+#reciclagens .training-section-heading{display:flex;align-items:flex-start;justify-content:flex-start;gap:12px;margin-bottom:16px}
 #reciclagens .training-step{display:grid;place-items:center;background:var(--orange-soft);color:var(--orange);font-size:13px;font-weight:850;border-radius:10px;min-width:36px;height:36px}
-#reciclagens h2{font-size:18px;margin:0 0 6px;color:var(--training-navy);letter-spacing:-.2px}
+#reciclagens h2{margin:0 0 6px}
 #reciclagens .training-section-heading p{font-size:12px;line-height:1.6;margin:0;color:var(--training-muted)}
 #reciclagens .training-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 #reciclagens .training-wide{grid-column:span 2}
 #reciclagens .training-full{grid-column:1/-1}
 #reciclagens label{display:block;color:#33485f;font-size:12px;font-weight:700;line-height:1.5;text-transform:none;letter-spacing:normal}
 #reciclagens .training-required{color:var(--orange)}
-#reciclagens input:not([type=checkbox]),#reciclagens select,#reciclagens textarea{display:block;box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid #dce3ec;border-radius:9px;font:inherit;font-size:13px;font-weight:400;background:#fff;color:#20364c;margin-top:6px;min-height:42px}
+#reciclagens input:not([type=checkbox]),#reciclagens select,#reciclagens textarea{display:block;box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;font-weight:400;background:#fff;color:#20364c;margin-top:6px;min-height:42px}
 #reciclagens textarea{font:inherit;resize:vertical;font-weight:400;line-height:1.6}
 #reciclagens input:focus-visible,#reciclagens select:focus-visible,#reciclagens textarea:focus-visible,#reciclagens button:focus-visible,#reciclagens summary:focus-visible{outline:3px solid #ee4d2d40;outline-offset:2px;border-color:var(--orange)}
 #reciclagens input::placeholder,#reciclagens textarea::placeholder{color:#98a4b2;font-size:12px;font-weight:400}
-#reciclagens button{box-sizing:border-box;padding:10px 14px;border-radius:9px;border:1px solid #dce3ec;font:inherit;font-size:12px;font-weight:700;background:#fff;color:var(--training-navy);cursor:pointer;min-height:40px;transition:background .15s,border-color .15s}
+#reciclagens button{box-sizing:border-box;padding:10px 14px;border-radius:9px;border:1px solid var(--line);font:inherit;font-size:12px;font-weight:700;background:#fff;color:var(--training-navy);cursor:pointer;min-height:40px;transition:background .15s,border-color .15s}
 #reciclagens button:hover:not(:disabled){background:#f5f8fb;border-color:#b4c5d6}
 #reciclagens button:disabled{opacity:.45;cursor:default}
-#reciclagens .primary-btn{background:var(--orange);color:white;border-color:var(--orange);width:100%;font-size:14px;margin-top:18px;padding:14px}
-#reciclagens .primary-btn:hover:not(:disabled){background:#d83f23;border-color:#d83f23}
+#reciclagens .primary-btn{background:var(--navy-2);color:white;border-color:var(--navy-2);width:100%;font-size:14px;margin-top:18px;padding:14px}
+#reciclagens .primary-btn:hover:not(:disabled){background:var(--blue);border-color:var(--blue)}
 #reciclagens .training-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0}
 #reciclagens .training-filters{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 #reciclagens .training-count{margin-left:auto;font-size:12px;color:var(--orange);background:var(--orange-soft);padding:8px 10px;border-radius:8px}
@@ -123,12 +120,11 @@
 }
 
 
-body:has(#reciclagens.active) .period-bar{display:none}
 
 /* The protected panel stays hidden even if layout rules set display. */
 #trProtectedContent[hidden],#trAccessGate[hidden]{display:none!important}
 .training-access-gate{min-height:65vh;display:grid;place-items:center;padding:32px 16px}
-.training-access-card{width:min(100%,480px);box-sizing:border-box;background:#fff;border:1px solid #dce4ee;border-top:5px solid #ee4d2d;border-radius:20px;padding:36px;box-shadow:0 14px 45px #0b1f3510;text-align:center}
+.training-access-card{width:min(100%,480px);box-sizing:border-box;border-top:5px solid var(--orange);padding:30px;text-align:center}
 .training-access-icon{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 20px;background:#fff1ec;border-radius:20px;font-size:32px}
 .training-access-card h1{font-size:28px;color:#0b1f35;margin:14px 0}
 .training-access-card p,.training-access-card small{color:#5b6c80;line-height:1.6}
@@ -139,3 +135,7 @@ body:has(#reciclagens.active) .period-bar{display:none}
 #trAccessStatus{min-height:24px;margin:0;color:#b52c20;font-size:14px}
 .training-lock-toolbar{display:flex;justify-content:flex-end;margin:0 0 12px}
 @media(max-width:600px){.training-access-card{padding:26px 20px}.training-access-gate{padding:20px 4px}}
+
+#reciclagens #trMisscanPanel{background:var(--blue-soft);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin:0 0 14px}
+#reciclagens #trMisscanPanel p{margin:0 0 8px}
+#reciclagens #trMisscanPanel p:last-child{margin:8px 0 0}

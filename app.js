@@ -1144,9 +1144,8 @@ function treatmentShareRows(turno){
 }
 
 async function trainingMisscanParticipants({turno,pin,signal}){
-  const threshold=Number($('treatmentThreshold')?.value)||0.88;
   if(!state.treatmentSource.length&&!state.dailyRaw?.length&&!state.raw?.length)throw new Error('Carregue o período de MIS SCAN no painel antes de consultar.');
-  const candidates=treatmentShareRows(turno).filter(row=>row.turno===turno&&row.indicador>threshold);
+  const candidates=state.treatmentSource.filter(row=>row.turno===turno&&row.miss_scan>0);
   const entries=[...new Map(candidates.filter(row=>MisscanPresenceUI.opsid(row.opsid)).map(row=>[MisscanPresenceUI.key(row),{opsid:row.opsid,turno:row.turno}])).values()];
   if(!entries.length)return {ids:[],total:candidates.length};
   const response=await fetch('/api/treatment-presence',{method:'POST',cache:'no-store',headers:{'content-type':'application/json','x-treatment-pin':pin},body:JSON.stringify({entries}),signal});
