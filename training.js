@@ -82,7 +82,8 @@
       const matches=roster.filter(p=>present.has(MisscanPresenceUI.opsid(p.opsid)));
       for(const p of matches)if(!selected.has(p.opsid)){selected.add(p.opsid);autoSelected.add(p.opsid);}
       if(autoSelected.size)$('trPresence').checked=false;
-      message.textContent=matches.length?`${matches.length} acima do target e presentes no ABS. Confira a seleção antes de registrar.`:`Nenhum dos ${result.total} acima do target foi confirmado como presente no ABS e localizado no cadastro de participantes.`;
+      const missing=present.size-new Set(matches.map(p=>MisscanPresenceUI.opsid(p.opsid))).size;
+      message.textContent=`${result.total} acima do target · ${present.size} presentes no ABS · ${matches.length} localizados para seleção.`+(missing?` ${missing} presente(s) sem cadastro sincronizado. Atualize a lista ABS.`:' Confira a seleção antes de registrar.');
       render();
     }catch(error){
       if(prefillRequest===request)message.textContent=error.name==='TimeoutError'?'A consulta ao ABS demorou. Tente novamente.':error.message;

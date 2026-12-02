@@ -70,13 +70,13 @@ function executarSincronizacaoABS_() {
   var presenceResult = sincronizarPresencaFiscalABS_(ss, token);
   var sheet = ss.getSheetByName(source.sheet);
   if (!sheet || sheet.getSheetId() !== source.sheetId) throw new Error('Aba ABS atual não encontrada.');
-  var header = sheet.getRange(4,1,1,15).getDisplayValues()[0];
-  [[2,'Colaborador'],[6,'Turno'],[10,'Setor'],[13,'lider'],[14,'Ops ID']].forEach(function(h){
+  var header = sheet.getRange(4,1,1,16).getDisplayValues()[0];
+  [[2,'Colaborador'],[15,'Turno Detalhado'],[10,'Setor'],[13,'lider'],[14,'Ops ID']].forEach(function(h){
     if(String(header[h[0]]).trim().toLowerCase() !== h[1].toLowerCase()) throw new Error('Colunas do ABS alteradas. Revise o cabeçalho antes de sincronizar.');
   });
   var count = Math.min(sheet.getLastRow(),5000)-4;
   if(count<1)throw new Error('Lista ABS vazia. A lista anterior será preservada.');
-  var columns = [3,7,11,14,15].map(function(col){return sheet.getRange(5,col,count,1).getDisplayValues();});
+  var columns = [3,16,11,14,15].map(function(col){return sheet.getRange(5,col,count,1).getDisplayValues();});
   var seen = {}, rows=[];
   for(var i=0;i<count;i++){
     var name=String(columns[0][i][0]||'').trim();if(!name)continue;
@@ -84,7 +84,9 @@ function executarSincronizacaoABS_() {
     if(!/^OPS\d+$/.test(opsid))throw new Error('OPSID inválido na linha '+(i+5)+'. Lista anterior preservada.');
     if(seen[opsid])throw new Error('OPSID duplicado na linha '+(i+5)+'. Lista anterior preservada.');
     seen[opsid]=true;
-    rows.push({name:name,opsid:opsid,shift:String(columns[1][i][0]||'').trim(),sector:String(columns[2][i][0]||'').trim(),leader:String(columns[3][i][0]||'').trim()});
+    var shiftCode = /^T([1-5])(?:_|$)/i.exec(String(columns[1][i][0]||'').trim());
+    var shift = shiftCode ? ({'4':'T2','5':'T3'}[shiftCode[1]] || 'T'+shiftCode[1]) : '';
+    rows.push({name:name,opsid:opsid,shift:shift,sector:String(columns[2][i][0]||'').trim(),leader:String(columns[3][i][0]||'').trim()});
   }
   if(!rows.length)throw new Error('Nenhum colaborador válido. Lista anterior preservada.');
   var response = UrlFetchApp.fetch('https://dash.cop-mg4.workers.dev/api/training-sync',{
