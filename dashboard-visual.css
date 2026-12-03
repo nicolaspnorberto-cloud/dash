@@ -1,0 +1,76 @@
+/* Common visual rules for the dashboard, based on the Produtividade tab. */
+@media screen {
+main .view:not(#produtividade) :is(.panel,.filter-panel,.treatment-hero,.training-access-card,.an-access-card){
+  background:var(--card);
+  border-color:var(--line);
+  border-radius:14px;
+  box-shadow:var(--shadow);
+}
+main .view:not(#produtividade) :is(.treatment-hero,.training-heading,.an-heading-panel){
+  padding:17px 20px;
+  margin-bottom:12px;
+}
+main .view:not(#produtividade) :is(.treatment-hero,.training-heading) h1{
+  margin:3px 0 5px;
+  color:var(--navy);
+  font-size:22px;
+}
+main .view:not(#produtividade) :is(.treatment-hero,.training-heading) p{
+  color:#60748e;
+  font-size:12px;
+}
+main .view:not(#produtividade) :is(.kpi,.treatment-kpi,.an-cockpit-kpi){
+  position:relative;
+  min-width:0;
+  min-height:108px;
+  padding:14px 15px;
+  background:var(--card);
+  border-color:var(--line);
+  border-radius:14px;
+  box-shadow:var(--shadow);
+}
+main .view:not(#produtividade) :is(.kpi,.treatment-kpi,.an-cockpit-kpi)>strong{
+  font-size:29px;
+  color:var(--navy);
+  overflow-wrap:anywhere;
+}
+main .view:not(#produtividade) :is(.kpi,.treatment-kpi,.an-cockpit-kpi)>span:not([class]){
+  color:#7388a3;
+  text-transform:uppercase;
+  font-size:11px;
+  font-weight:950;
+  letter-spacing:.12em;
+}
+main .view:not(#produtividade) .kpi-alert{border-color:#f1b9c4;background:#fffafb}
+main .view:not(#produtividade) .kpi-alert>strong{color:var(--red)}
+main .view:not(#produtividade) .kpi-yellow{border-top-color:var(--orange)}
+main .view:not(#produtividade) .kpi-purple{border-top-color:var(--blue)}
+main .view:not(#produtividade) .kpi-gray{border-top-color:var(--gray)}
+main .view:not(#produtividade) :is(.treatment-hero,.oa-kpi:first-child,.training-access-card,.an-access-card){border-top-color:var(--orange)}
+main .view:not(#produtividade) :is(.treatment-filter-panel,.evolution-filter-panel,.oa-controls,.an-filter-panel){
+  margin-bottom:12px;
+  padding:14px 16px;
+}
+main .view:not(#produtividade) :is(.treatment-filter-panel,.evolution-filter-panel,.oa-controls,.an-filter-panel,.training-grid) label{
+  color:#576e88;
+  text-transform:uppercase;
+  font-size:11px;
+  font-weight:850;
+  letter-spacing:.08em;
+}
+main .view:not(#produtividade) :is(.treatment-filter-panel,.evolution-filter-panel,.oa-controls,.an-filter-panel,.training-grid) :is(input:not([type=checkbox]),select,textarea){
+  border-color:var(--line);
+  color:var(--ink);
+  border-radius:10px;
+  letter-spacing:normal;
+}
+main .view:not(#produtividade) table thead{background:var(--blue)}
+main .view:not(#produtividade) table thead th{color:#fff}
+main .view:not(#produtividade) :is(.training-actions,.oa-controls,.an-filter-panel) button{max-width:100%}
+@media(max-width:600px){
+  main .view:not(#produtividade) :is(.treatment-hero,.training-heading,.oa-controls,.an-filter-panel,.training-box){
+    padding:12px;
+  }
+  main .view:not(#produtividade) :is(.kpi,.treatment-kpi,.an-cockpit-kpi)>strong{font-size:24px}
+}
+}
