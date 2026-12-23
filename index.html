@@ -29,16 +29,6 @@
     .history-detail-section .history-item span{font-size:11px;color:#7690ad}
     .history-detail-section .history-item p{margin:7px 0 0;line-height:1.45;color:#425a77}
   </style>
-  <style>
-    .misroute-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 20px;margin-bottom:12px;border-top:3px solid var(--orange)}
-    .misroute-heading h1{margin:3px 0 5px;color:var(--navy);font-size:22px}
-    .misroute-heading p{margin:0;color:#60748e;font-size:13px}
-    .misroute-frame-card{overflow:hidden;padding:0}
-    .misroute-frame-note{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 15px;background:#f7faff;border-bottom:1px solid var(--line);font-size:12px;color:#60748e}
-    .misroute-frame-note strong{color:var(--blue)}
-    .misroute-frame{display:block;width:100%;height:calc(100vh - 235px);min-height:760px;border:0;background:#f4f7fb}
-    @media(max-width:700px){.misroute-heading{align-items:flex-start;flex-direction:column;padding:14px}.misroute-frame-note{align-items:flex-start;flex-direction:column}.misroute-frame{height:calc(100vh - 245px);min-height:680px}}
-  </style>
   <link rel="stylesheet" href="unified-layout.css?v=10.0.2-sidebar-toggle" />
   <link rel="stylesheet" href="top-scanners.css?v=3" />
   <link rel="stylesheet" href="dashboard-visual.css?v=1" />
@@ -79,7 +69,7 @@
     <button class="tab" data-tab="reciclagens">Reciclagens</button>
 
   </nav></div>
-  <details class="operational-navigation"><summary>Operacional <span aria-hidden="true">▾</span></summary><nav aria-label="Menu operacional"><span class="navigation-family-label">PAINÉIS OPERACIONAIS</span><button class="tab" data-tab="anomalias">Anomalias e recorrências</button><button class="tab" data-tab="misroute">Misroute</button></nav></details></div>
+  <details class="operational-navigation"><summary>Operacional <span aria-hidden="true">▾</span></summary><nav aria-label="Menu operacional"><span class="navigation-family-label">PAINÉIS OPERACIONAIS</span><button class="tab" data-tab="anomalias">Anomalias e recorrências</button></nav></details></div>
 
   <section class="period-bar" aria-label="Período de análise">
     <div class="period-summary">
@@ -118,30 +108,6 @@
     <section id="newHireBanner" class="new-hire-banner panel" hidden><div class="new-hire-heading"><div><span class="eyebrow">MIS SCAN · NOVOS COLABORADORES</span><h1>Acompanhamento do primeiro mês</h1><p>Mesmos indicadores, share e tratativas. Ao completar um mês da admissão, a pessoa passa à página principal com seu histórico preservado.</p></div><div class="new-hire-switch"><button id="newHireProductivity" type="button" class="action-btn blue">Indicadores e ranking</button><button id="newHireTreatments" type="button" class="action-btn orange">Tratativas</button></div></div><p id="newHireSource" role="status"></p><p id="newHireCounts"></p><details><summary>Validar datas de admissão</summary><p class="muted">Datas não confirmadas permanecem no acompanhamento principal. A admissão é consultada na ABS atual; turno e líder continuam pela HC Matinal.</p><input id="newHireReviewSearch" type="search" placeholder="Buscar nome ou OPSID para validar data" aria-label="Buscar cadastro para validar admissão"><div id="newHireReview"></div></details></section>
     <p id="mainCohortNote" class="cohort-note" role="status"></p>
     <section id="reciclagens" class="view"></section>
-    <section id="misroute" class="view misroute-view" aria-label="Painel Misroute">
-      <div class="misroute-heading panel">
-        <div>
-          <span class="eyebrow">PAINEL OPERACIONAL · MG4</span>
-          <h1>Misroute Control</h1>
-          <p>Acompanhamento do indicador de misroute. Os filtros e indicadores são carregados pelo painel oficial.</p>
-        </div>
-        <a class="action-btn blue" href="https://script.google.com/a/macros/shopee.com/s/AKfycby424DpQgJY_pJ5vP103aOLybo4kNWIYNxT6z30PL5VeWl5XbV2yZ4Bfphb-VxvFv2FXw/exec" target="_blank" rel="noopener noreferrer">Abrir painel em nova aba</a>
-      </div>
-      <div class="misroute-frame-card panel">
-        <div class="misroute-frame-note" role="status">
-          <strong>Misroute Control · SoC MG4</strong>
-          <span>Se o Apps Script bloquear a incorporação, use “Abrir painel em nova aba”.</span>
-        </div>
-        <iframe
-          class="misroute-frame"
-          src="https://script.google.com/a/macros/shopee.com/s/AKfycby424DpQgJY_pJ5vP103aOLybo4kNWIYNxT6z30PL5VeWl5XbV2yZ4Bfphb-VxvFv2FXw/exec"
-          title="Misroute Control · SoC MG4"
-          loading="lazy"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allow="clipboard-read; clipboard-write">
-        </iframe>
-      </div>
-    </section>
     <section id="anomalias" class="view"></section>
     <section id="top-bipadores" class="view official-analysis-view" aria-label="Top Bipadores"></section>
     <section id="erro-volume" class="view official-analysis-view" aria-label="Erro por produção"></section>
